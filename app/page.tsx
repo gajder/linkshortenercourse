@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const features = [
   {
@@ -57,10 +58,10 @@ function AuthButtons() {
     <Suspense fallback={<div aria-hidden="true" className="h-9 w-28" />}>
       <Show when="signed-out">
         <div className="flex items-center gap-2">
-          <SignInButton>
+          <SignInButton mode="modal">
             <Button variant="ghost">Log in</Button>
           </SignInButton>
-          <SignUpButton>
+          <SignUpButton mode="modal">
             <Button>
               Get started
               <ArrowRight data-icon="inline-end" />
@@ -99,7 +100,10 @@ export default function Home() {
             </a>
           </div>
 
-          <AuthButtons />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <AuthButtons />
+          </div>
         </nav>
       </header>
 
@@ -120,7 +124,7 @@ export default function Home() {
               share what matters without the clutter.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
-              <SignUpButton>
+              <SignUpButton mode="modal">
                 <Button size="lg">
                   Start shortening
                   <ArrowRight data-icon="inline-end" />
@@ -250,7 +254,7 @@ export default function Home() {
                 From too long to just right.
               </h2>
             </div>
-            <SignUpButton>
+            <SignUpButton mode="modal">
               <Button variant="outline">
                 Make your first link
                 <ArrowRight data-icon="inline-end" />
@@ -276,7 +280,7 @@ export default function Home() {
                 Give your links a little more love.
               </h2>
             </div>
-            <SignUpButton>
+            <SignUpButton mode="modal">
               <Button className="shrink-0" variant="secondary">
                 Get started
                 <ArrowRight data-icon="inline-end" />
