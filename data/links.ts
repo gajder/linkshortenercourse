@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { db } from "@/DB";
 import { linksTable } from "@/DB/schema";
 
@@ -9,6 +9,23 @@ const UNIQUE_VIOLATION = "23505";
 function isUniqueViolation(error: unknown) {
   const { code, cause } = error as { code?: string; cause?: { code?: string } };
   return code === UNIQUE_VIOLATION || cause?.code === UNIQUE_VIOLATION;
+}
+
+// Not scoped by userId: short links are public. Select only what a visitor may see.
+export async function getActiveLinkByShortCode(shortCode: string) {
+  const [link] = await db
+    .select({ originalUrl: linksTable.originalUrl })
+    .from(linksTable)
+    .where(
+      and(
+        eq(linksTable.shortCode, shortCode),
+        eq(linksTable.isActive, true),
+        or(isNull(linksTable.expiresAt), gt(linksTable.expiresAt, new Date())),
+      ),
+    )
+    .limit(1);
+
+  return link;
 }
 
 export async function getLinksByUserId(userId: string) {
